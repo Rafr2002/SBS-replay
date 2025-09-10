@@ -1,0 +1,6 @@
+# ECAL-only replay DB config
+experiment   gep
+use_simulated_data   1
+
+# Include only the ECAL DB (MC version)
+include db_earm.ecal_mc.dat
