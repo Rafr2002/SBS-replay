@@ -1,6 +1,5 @@
-## output variable definition for analysis of all detectors replay_gmn_mc.C
+## output variable definition for analysis of all detectors #replay_gmn_mc.C
 
-#include "replay_sbs.odef"
 #include "replay_ECal.odef"
 
 # block MC.simc*
@@ -15,5 +14,3 @@ block MC.sdtrack*
 
 # variable MC.bbps_esum
 # variable MC.bbsh_esum
-
-#include "replay_gepheep.odef"

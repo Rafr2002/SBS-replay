@@ -1,0 +1,106 @@
+# Digitized variables
+
+variable Earm.ECal.dighit.nchan
+variable Earm.ECal.dighit.chan
+variable Earm.ECal.dighit.adc
+variable Earm.ECal.dighit.samp
+variable Earm.ECal.dighit.tdc
+
+
+#Hit variables
+
+variable Earm.ECalTF1.det.esum
+
+variable Earm.ECalTF1.hit.nhits
+variable Earm.ECalTF1.hit.row
+variable Earm.ECalTF1.hit.col
+variable Earm.ECalTF1.hit.cell
+variable Earm.ECalTF1.hit.plane
+variable Earm.ECalTF1.hit.wire
+
+variable Earm.ECalTF1.hit.xcell
+variable Earm.ECalTF1.hit.ycell
+variable Earm.ECalTF1.hit.zcell
+
+variable Earm.ECalTF1.hit.xcellg
+variable Earm.ECalTF1.hit.ycellg
+variable Earm.ECalTF1.hit.zcellg
+
+variable Earm.ECalTF1.hit.xhit
+variable Earm.ECalTF1.hit.yhit
+variable Earm.ECalTF1.hit.zhit
+
+variable Earm.ECalTF1.hit.xhitg
+variable Earm.ECalTF1.hit.yhitg
+variable Earm.ECalTF1.hit.zhitg
+
+variable Earm.ECalTF1.hit.sumedep
+variable Earm.ECalTF1.hit.tavg
+
+
+
+
+## --- *** creating diagnostic histograms --- ***
+
+# Total energy
+th1d hECal_esum 'ECal total energy (GeV)' Earm.ECalTF1.det.esum 100 0 8
+
+# Hit multiplicity
+th1d hECal_nhits 'ECal number of hits' Earm.ECalTF1.hit.nhits 50 0 50
+
+# Hit map in local coords
+th2d hECal_hitmap 'ECal hit map (row vs col)' \
+    Earm.ECalTF1.hit.col Earm.ECalTF1.hit.row 28 0 28 70 0 70
+
+# Hit x-y positions (global)
+th2d hECal_xy 'ECal hit XY (global)' \
+    Earm.ECalTF1.hit.xcellg Earm.ECalTF1.hit.ycellg 100 -2 2 100 -2 2
+
+
+# Cluster related
+#th1d hclus_mult 'ECAL Cluster Multiplicity' earm.ecal.nclus 35 0 35 earm.ecal.nclus>0
+#th1d hclus_size 'No. of Blocks in Best ECAL Cluster' earm.ecal.nblk 30 0 30 earm.ecal.nclus>0
+#th1d hclus_eng 'ECAL Cluster Energy (GeV)' earm.ecal.e 100 0 8.0 earm.ecal.nclus>0
+#th2d h2clus_pos 'Position of Best Cluster' earm.ecal.colblk+1 earm.ecal.rowblk+1 27 1 28 69 1 70 earm.ecal.e>1&&sbs.hcal.e>0.05
+
+# Timing Stuff
+th1d hclus_atECAL 'ECAL hit average time; ns ;' \
+  Earm.ECalTF1.hit.tavg 250 0 250 Earm.ECalTF1.hit.nhits>0
+
+th1d hclus_atECAL_cut 'ECAL hit avg time w/ Strict Cut (ns)' \
+  Earm.ECalTF1.hit.tavg 250 0 250 Earm.ECalTF1.det.esum>2.
+
+th1d hclus_atHCAL 'HCAL ADC Clus time; ns;' \
+  sbs.hcal.atimeblk 200 0 200 sbs.hcal.nclus>0&&Earm.ECalTF1.hit.nhits>0
+
+th1d hclus_atHCAL_cut 'HCAL ADC Clus time w/ Strict Cut (ns)' \
+  sbs.hcal.atimeblk 200 0 200 sbs.hcal.e>0.05&&Earm.ECalTF1.det.esum>2.
+
+th1d hclus_atimediff 'ECAL avg time - HCAL ADC Clus time (ns)' \
+  Earm.ECalTF1.hit.tavg-sbs.hcal.atimeblk 300 -150 150 \
+  sbs.hcal.nclus>0&&Earm.ECalTF1.hit.nhits>0
+
+
+# All ECal channels
+th1d helemID_ecal 'ECal blocks (Total 1656)' \
+  Earm.ECalTF1.hit.cell 1656 0 1656 Earm.ECalTF1.hit.tavg>0
+
+th2d hped_vs_elem_ecal 'Pedestal vs ECal blocks' \
+  Earm.ECalTF1.hit.cell Earm.ECalTF1.hit.ped 1656 0 1656 200 0 200 \
+  Earm.ECalTF1.hit.tavg>0
+
+th2d hADCtime_vs_elem_ecal 'ADC time (ns) vs ECal blocks' \
+  Earm.ECalTF1.hit.cell Earm.ECalTF1.hit.tavg 1656 0 1656 250 0 250 \
+  Earm.ECalTF1.hit.tavg>0
+
+th2d hADCamp_vs_elem_ecal 'ADC amplitude (mV) vs ECal blocks' \
+  Earm.ECalTF1.hit.cell Earm.ECalTF1.hit.a_amp_p 1656 0 1656 100 0 1000 \
+  Earm.ECalTF1.hit.tavg>0
+
+th2d hADCint_vs_elem_ecal 'ADC integral (pC) vs ECal blocks' \
+  Earm.ECalTF1.hit.cell Earm.ECalTF1.hit.a_p 1656 0 1656 100 0 1000 \
+  Earm.ECalTF1.hit.tavg>0
+
+th2d hADCeng_vs_elem_ecal 'ADC integral (GeV) vs ECal blocks' \
+  Earm.ECalTF1.hit.cell Earm.ECalTF1.hit.a_c 1656 0 1656 100 0 5 \
+  Earm.ECalTF1.hit.tavg>0

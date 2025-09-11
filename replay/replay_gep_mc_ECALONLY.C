@@ -45,15 +45,36 @@ TDatime get_datime(uint gepconfig)
   return m[gepconfig];
 }
 
-// void replay_gep_mc_ECALONLY(const char* filebase, uint gepconfig, uint nev = -1, TString experiment="gep")
-void replay_gep_mc_ECALONLY(const char* filebase, uint gepconfig, uint nev = -1, TString experiment="gep")
-
+//NOTE: the "experiment" argument here appears redundant:
+void replay_gep_mc(const char* filebase, uint gepconfig, uint nev = -1, TString experiment="gep")
 {
   SBSGEPEArm* earm = new SBSGEPEArm("earm", "GEP electron arm" );
   earm->AddDetector( new SBSECal("ecal", "ECal") );
+  // earm->AddDetector( new SBSCalorimeter("ecal", "ECal") );  
 
+  auto *cdet = new SBSGEMSpectrometerTracker("cdet", "coordinate detector");
+  cdet->SetMakeHistos(false);   // <--- disables built-in histos
+  // earm->AddDetector( new SBSCDet("cdet", "coordinate detector") );
+  earm->AddDetector(cdet);
   gHaApps->Add(earm);
   
+  SBSEArm *harm = new SBSEArm("sbs","Hadron Arm with HCal");
+
+  auto *hcal = new SBSGEMSpectrometerTracker("hcal", "HCAL");
+  hcal->SetMakeHistos(false);
+  harm->AddDetector(hcal);
+  
+  auto *gemFT = new SBSGEMSpectrometerTracker("gemFT", "Front tracker");
+  gemFT->SetMakeHistos(false);
+  harm->AddDetector(gemFT);
+
+  auto *gemFPP = new SBSGEMPolarimeterTracker("gemFPP", "Focal Plane Polarimeter");
+  gemFPP->SetMakeHistos(false);
+  harm->AddDetector(gemFPP);
+ 
+  gHaApps->Add(harm);
+  // //bigbite->SetDebug(2);
+  // //harm->SetDebug(2);
 
   THaAnalyzer* analyzer = new THaAnalyzer;
 
@@ -64,15 +85,12 @@ void replay_gep_mc_ECALONLY(const char* filebase, uint gepconfig, uint nev = -1,
   analyzer->AddInterStage( ROI );
 
   //It seems necessary to add the SBS "golden track" for certain physics modules.
-  // gHaPhysics->Add( new THaGoldenTrack( "SBS.gold", "SBS golden track", "sbs") );
-  // gHaPhysics->Add( new SBSGEPHeepCoinModule( "heep", "H(e,e'p) GEP-style", "earm","sbs" ) );
+  gHaPhysics->Add( new THaGoldenTrack( "SBS.gold", "SBS golden track", "sbs") );
+  gHaPhysics->Add( new SBSGEPHeepCoinModule( "heep", "H(e,e'p) GEP-style", "earm","sbs" ) );
   
   
   THaInterface::SetDecoder( SBSSimDecoder::Class() );
-
-
-  //** Input file handling
-
+  
   TString run_file = Form("%s.root", filebase);
   if(std::getenv("DATA_DIR")){
     run_file = Form("%s/%s.root", std::string(std::getenv("DATA_DIR")).c_str(), filebase);
@@ -94,23 +112,11 @@ void replay_gep_mc_ECALONLY(const char* filebase, uint gepconfig, uint nev = -1,
   run->SetDataRequired(0);
   run->SetDate(get_datime(gepconfig));
   //run->SetDate(TDatime());
-
-  //** 
-  // run->SetDatabaseName("db_gep3_conf_ECALONLY.dat");
-  //**
-
-  // Force ECAL-only DB config
-  // TString dbconf_file = "/w/halla-scshelf2102/sbs/rfruiz/SBS-replay/DB/db_gep3_conf_ECALONLY.dat";
-  // run->SetDbConfFileName(dbconf_file);
-  // cout << "Using DB configuration: " << dbconf_file << endl;
   
   TString out_dir = gSystem->Getenv("OUT_DIR");
   if( out_dir.IsNull() )
     out_dir = ".";
-  // TString out_file = out_dir + "/" + Form("replayed_%s.root", filebase);
-  TString basefile = gSystem->BaseName(filebase);
-  TString out_file = out_dir + "/" + Form("replayed_%s.root", basefile.Data());
-
+  TString out_file = out_dir + "/" + Form("replayed_%s.root", filebase);
   
   analyzer->SetOutFile( out_file.Data() );
   cout << "output file " << out_file.Data() << " set up " << endl; 
@@ -125,12 +131,13 @@ void replay_gep_mc_ECALONLY(const char* filebase, uint gepconfig, uint nev = -1,
   TString prefix = gSystem->Getenv("SBS_REPLAY");
   prefix += "/replay/";
   
+  // TString odef_filename = "replay_gep_mc.odef";
   TString odef_filename = "replay_gep_mc_ECALONLY.odef";
   odef_filename.Prepend( prefix );
   analyzer->SetOdefFile( odef_filename );
   
   //added cut list in order to have 
-  TString cdef_filename = "replay_gep_mc_ECALONLY.cdef";
+  TString cdef_filename = "replay_gep_mc.cdef";
   cdef_filename.Prepend( prefix );
   analyzer->SetCutFile( cdef_filename );
 
@@ -161,16 +168,17 @@ void replay_gep_mc_ECALONLY(const char* filebase, uint gepconfig, uint nev = -1,
 
 int main(int argc, char *argv[])
 {
-  new THaInterface("The Hall A analyzer", &argc, argv, 0, 0, 1);
+  new THaInterface( "The Hall A analyzer", &argc, argv, 0, 0, 1 );
+  //const 
   string filebase; 
   uint nev = -1;
   if(argc<2 || argc>3){
-    cout << "Usage: replay_gep_mc_ECALONLY filebase nev" << endl;
+    cout << "Usage: replay_gen filebase(char*) nev(uint)" << endl;
     return -1;
   }
   filebase = argv[1];
   if(argc==3) nev = atoi(argv[2]);
 
-  replay_gep_mc_ECALONLY(filebase.c_str(), 3, nev); // default config=3 for ECAL-only
+  replay_gep_mc(filebase.c_str(), nev);
   return 0;
 }

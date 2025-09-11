@@ -1,7 +1,6 @@
 # Add cuts here
 
 Block: Physics
-GoodFrontTrack sbs.tr.n>0
 GoodECAL earm.ecal.nclus>0
 
 Physics_master GoodECAL

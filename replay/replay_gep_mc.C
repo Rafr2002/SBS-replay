@@ -58,8 +58,8 @@ void replay_gep_mc(const char* filebase, uint gepconfig, uint nev = -1, TString 
   harm->AddDetector( new SBSGEMSpectrometerTracker("gemFT", "Front tracker") );
   harm->AddDetector( new SBSGEMPolarimeterTracker("gemFPP", "Focal Plane Polarimeter") );
   gHaApps->Add(harm);
-  //bigbite->SetDebug(2);
-  //harm->SetDebug(2);
+  // //bigbite->SetDebug(2);
+  // //harm->SetDebug(2);
 
   THaAnalyzer* analyzer = new THaAnalyzer;
 
@@ -117,6 +117,7 @@ void replay_gep_mc(const char* filebase, uint gepconfig, uint nev = -1, TString 
   prefix += "/replay/";
   
   TString odef_filename = "replay_gep_mc.odef";
+  // TString odef_filename = "replay_gep_mc_ECALONLY.odef";
   odef_filename.Prepend( prefix );
   analyzer->SetOdefFile( odef_filename );
   

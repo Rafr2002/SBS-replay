@@ -17,8 +17,10 @@ block MC.mc*
 # block MC.bbgemhit*
 block *ptridx
 block *sdtridx
+block *odtridx
 block MC.ptrack*
 block MC.sdtrack*
+block MC.odtrack*
 
 
 
